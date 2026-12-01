@@ -1,0 +1,23 @@
+{
+  "name": "Habibi Sanctuary",
+  "short_name": "Habibi",
+  "description": "Digital Spiritual Haven by Aloha Group of Companies & Firdaws Charity Organization",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06121C",
+  "theme_color": "#E5B842",
+  "icons": [
+    {
+      "src": "/habibi-logo.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/habibi-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

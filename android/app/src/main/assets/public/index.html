@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#06121C" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Habibi Sanctuary" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&family=Scheherazade+New:wght@400;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://cdn.islamic.network" crossorigin />
+    <link rel="preconnect" href="https://api.alquran.cloud" crossorigin />
+    <link rel="preconnect" href="https://everyayah.com" crossorigin />
+    <link rel="dns-prefetch" href="https://cdn.islamic.network" />
+    <link rel="dns-prefetch" href="https://api.alquran.cloud" />
+    <link rel="dns-prefetch" href="https://everyayah.com" />
+    <link rel="icon" type="image/svg+xml" href="./habibi-logo.svg" />
+    <link rel="icon" type="image/png" href="./habibi-logo.png" />
+    <link rel="apple-touch-icon" href="./habibi-logo.svg" />
+    <title>Habibi Sanctuary</title>
+    <meta name="description" content="A production-grade Digital Spiritual Haven with Quran Engine, Hasanat gamification, Hadith library, AI Companion, and offline-first persistence. Powered by Aloha Group of Companies &amp; Firdaws Charity Organization." />
+    <meta property="og:title" content="Habibi Sanctuary" />
+    <meta property="og:description" content="A production-grade Digital Spiritual Haven with Quran Engine, Hasanat gamification, Hadith library, AI Companion, and offline-first persistence. Powered by Aloha Group of Companies &amp; Firdaws Charity Organization." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./habibi-logo.png" />
+    <script>
+      // Global safety shield against transient runtime assertion errors in embedded preview iframes
+      window.addEventListener('error', function (event) {
+        var msg = (event && (event.message || (event.error && event.error.message))) || '';
+        if (typeof msg === 'string' && (msg.indexOf('INTERNAL ASSERTION FAILED') !== -1 || msg.indexOf('Pending promise was never set') !== -1)) {
+          if (event.preventDefault) event.preventDefault();
+          if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+          return true;
+        }
+      }, true);
+      window.addEventListener('unhandledrejection', function (event) {
+        var reason = event && event.reason;
+        var msg = (reason && (reason.message || reason)) || '';
+        if (typeof msg === 'string' && (msg.indexOf('INTERNAL ASSERTION FAILED') !== -1 || msg.indexOf('Pending promise was never set') !== -1)) {
+          if (event.preventDefault) event.preventDefault();
+          if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+        }
+      }, true);
+    </script>
+    <script type="module" crossorigin src="./assets/index-XSaZI8Y-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dh9c7Ou1.css">
+  </head>
+  <body class="bg-black text-white select-none">
+    <div id="root"></div>
+  </body>
+</html>

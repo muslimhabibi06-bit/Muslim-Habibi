@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Habibi Sanctuary</string>
+    <string name="title_activity_main">Habibi Sanctuary</string>
+    <string name="package_name">com.base6972dcae305936a313eddb67.app</string>
+    <string name="custom_url_scheme">com.base6972dcae305936a313eddb67.app</string>
+</resources>

@@ -1,0 +1,11 @@
+{
+  "name": "Remix HABIBI AI",
+  "description": "A comprehensive, self-contained Quran and Hadith sanctuary with multi-language translations, Tafsir, and Juz-based navigation.",
+  "requestFramePermissions": [
+    "geolocation",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

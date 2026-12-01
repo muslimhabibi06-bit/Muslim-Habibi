@@ -1,0 +1,916 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "emailVerified": { "type": "boolean" },
+        "hasanat": { "type": "number" },
+        "isPremium": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "hasanat"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A chat message",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "type": { "type": "string", "enum": ["text", "image"] }
+      },
+      "required": ["senderId", "text", "timestamp"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "A private or group chat room",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["private", "group"] },
+        "lastMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants", "type", "updatedAt"]
+    },
+    "AIConversation": {
+      "title": "AIConversation",
+      "description": "A conversation with the Islamic Companion",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "updatedAt", "createdAt"]
+    },
+    "AIMessage": {
+      "title": "AIMessage",
+      "description": "A message in an AI conversation",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "content", "timestamp"]
+    },
+    "Listing": {
+      "title": "Listing",
+      "description": "A marketplace listing in the Halal Supermarket",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "coinPrice": { "type": "number" },
+        "pricingMode": { "type": "string", "enum": ["both", "coins", "cash"] },
+        "category": { "type": "string" },
+        "aisle": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "brand": { "type": "string" },
+        "condition": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "contactInfo": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "cityLocation": { "type": "string" },
+        "features": { "type": "array", "items": { "type": "string" } },
+        "specifications": { "type": "string" },
+        "shippingEstimate": { "type": "string" },
+        "fulfillmentLeadTime": { "type": "string" },
+        "shippingCountries": { "type": "array", "items": { "type": "string" } },
+        "deliveryMethods": { "type": "array", "items": { "type": "string" } },
+        "stockCount": { "type": "number" },
+        "unitLabel": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "sellerStoreName": { "type": "string" },
+        "sellerPhoto": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "sold", "deleted"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "rating": { "type": "number" },
+        "reviewsCount": { "type": "number" },
+        "views": { "type": "number" },
+        "likes": { "type": "number" },
+        "downloadCount": { "type": "number" }
+      },
+      "required": ["title", "price", "sellerId", "status", "createdAt"]
+    },
+    "SellerProfile": {
+      "title": "SellerProfile",
+      "description": "Verified Premium Supermarket Seller onboarding profile and fulfillment SLA",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string" },
+        "storeName": { "type": "string" },
+        "primaryAisle": { "type": "string" },
+        "howOrdersMade": { "type": "string" },
+        "confirmationSla": { "type": "string" },
+        "prepTime": { "type": "string" },
+        "localDeliveryTime": { "type": "string" },
+        "intlDeliveryTime": { "type": "string" },
+        "worldwideShipping": { "type": "boolean" },
+        "countriesServed": { "type": "array", "items": { "type": "string" } },
+        "dispatchCity": { "type": "string" },
+        "dispatchCountry": { "type": "string" },
+        "partners": { "type": "string" },
+        "deliveryMethods": { "type": "array", "items": { "type": "string" } },
+        "packagingPolicy": { "type": "string" },
+        "returnPolicy": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "verifiedPremium": { "type": "boolean" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "storeName", "howOrdersMade", "confirmationSla", "deliveryMethods", "countriesServed"]
+    },
+    "MarketplaceOrder": {
+      "title": "MarketplaceOrder",
+      "description": "Supermarket checkout order placed by a buyer",
+      "type": "object",
+      "properties": {
+        "buyerId": { "type": "string" },
+        "buyerName": { "type": "string" },
+        "buyerPhone": { "type": "string" },
+        "deliveryCountry": { "type": "string" },
+        "deliveryCity": { "type": "string" },
+        "deliveryAddress": { "type": "string" },
+        "paymentMethod": { "type": "string", "enum": ["coins", "cash_delivery", "whatsapp_escrow"] },
+        "totalUsd": { "type": "number" },
+        "totalCoins": { "type": "number" },
+        "sellerIds": { "type": "array", "items": { "type": "string" } },
+        "items": { "type": "array", "items": { "type": "object" } },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "dispatched", "delivered", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["buyerId", "deliveryCountry", "paymentMethod", "items", "status", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "A social connection request between users",
+      "type": "object",
+      "properties": {
+        "fromId": { "type": "string" },
+        "fromName": { "type": "string" },
+        "fromPhoto": { "type": "string" },
+        "toId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromId", "toId", "status", "createdAt"]
+    },
+    "ChatRequest": {
+      "title": "ChatRequest",
+      "description": "A request to start a private chat",
+      "type": "object",
+      "properties": {
+        "fromId": { "type": "string" },
+        "fromName": { "type": "string" },
+        "fromPhoto": { "type": "string" },
+        "toId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromId", "toId", "status", "createdAt"]
+    },
+    "AyahBookmark": {
+      "title": "AyahBookmark",
+      "description": "A bookmarked Quranic verse",
+      "type": "object",
+      "properties": {
+        "number": { "type": "number" },
+        "surahNumber": { "type": "number" },
+        "numberInSurah": { "type": "number" },
+        "text": { "type": "string" },
+        "translation": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["number", "surahNumber", "numberInSurah", "text", "createdAt"]
+    },
+    "AdhkarProgress": {
+      "title": "AdhkarProgress",
+      "description": "User progress for daily adhkar",
+      "type": "object",
+      "properties": {
+        "adhkarId": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "lastCompletedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adhkarId", "completed", "lastCompletedAt"]
+    },
+    "VoiceReflection": {
+      "title": "VoiceReflection",
+      "description": "A user's voice recorded reflection and suggested verses",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "verses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "surah": { "type": "number" },
+              "ayah": { "type": "number" },
+              "surahName": { "type": "string" },
+              "text": { "type": "string" },
+              "translation": { "type": "string" },
+              "relevance": { "type": "string" }
+            }
+          }
+        }
+      },
+      "required": ["text", "createdAt"]
+    },
+    "DownloadedSurah": {
+      "title": "DownloadedSurah",
+      "description": "A surah downloaded by the user",
+      "type": "object",
+      "properties": {
+        "surahNumber": { "type": "number" },
+        "surahName": { "type": "string" },
+        "reciterId": { "type": "string" },
+        "syncedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["surahNumber", "syncedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Global announcement published by admins",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "target": { "type": "string" },
+        "sentBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Real-time system activity event records including user registrations, hasanat redemptions, and spiritual milestones",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["registration", "redemption", "hasanat", "streak", "quran", "dhikr", "admin", "prayer"] },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "amount": { "type": "number" },
+        "badge": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "message", "createdAt"]
+    },
+    "AdminConfig": {
+      "title": "AdminConfig",
+      "description": "Secure administration and overseer access configuration",
+      "type": "object",
+      "properties": {
+        "allowedAdminEmails": { "type": "array", "items": { "type": "string" } },
+        "allowedAdminUids": { "type": "array", "items": { "type": "string" } },
+        "adminPasscode": { "type": "string" },
+        "superAdminEmails": { "type": "array", "items": { "type": "string" } },
+        "maintenanceMode": { "type": "boolean" },
+        "allowGuestRegistrations": { "type": "boolean" },
+        "requireSubscriptionForUmmah": { "type": "boolean" },
+        "systemBroadcastNotice": { "type": "string" },
+        "securityRoles": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "lastUpdatedBy": { "type": "string" }
+      },
+      "required": ["allowedAdminEmails", "adminPasscode"]
+    },
+    "KhatamVideo": {
+      "title": "KhatamVideo",
+      "description": "A video resource for the Khatam Journey",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "embedUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "category": { "type": "string" },
+        "speaker": { "type": "string" },
+        "description": { "type": "string" },
+        "duration": { "type": "string" },
+        "juzNumber": { "type": "number" },
+        "featured": { "type": "boolean" },
+        "likes": { "type": "number" },
+        "hearts": { "type": "number" },
+        "views": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "addedBy": { "type": "string" }
+      },
+      "required": ["title", "url", "createdAt"]
+    },
+    "KhatamComment": {
+      "title": "KhatamComment",
+      "description": "User comment or threaded reply on a Khatam Journey video",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userAvatar": { "type": "string" },
+        "userRole": { "type": "string" },
+        "text": { "type": "string" },
+        "parentCommentId": { "type": "string" },
+        "replyToUser": { "type": "string" },
+        "likesCount": { "type": "number" },
+        "ameensCount": { "type": "number" },
+        "likedBy": { "type": "array", "items": { "type": "string" } },
+        "ameenedBy": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "userId", "userName", "text", "createdAt"]
+    },
+    "IslamicTeaching": {
+      "title": "IslamicTeaching",
+      "description": "Curated sacred Islamic wisdom teaching, Hadith pearl, or visual graphic card",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "category": { "type": "string" },
+        "categoryLabel": { "type": "string" },
+        "arabicText": { "type": "string" },
+        "content": { "type": "string" },
+        "scholarOrSource": { "type": "string" },
+        "featured": { "type": "boolean" },
+        "likes": { "type": "number" },
+        "likesCount": { "type": "number" },
+        "likedBy": { "type": "array", "items": { "type": "string" } },
+        "recentLikers": { "type": "array", "items": { "type": "object" } },
+        "userReactions": { "type": "object" },
+        "sharesCount": { "type": "number" },
+        "views": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "addedBy": { "type": "string" }
+      },
+      "required": ["title", "content", "createdAt"]
+    },
+    "DailyWisdomEntry": {
+      "title": "DailyWisdomEntry",
+      "description": "Daily Ayah of the Day, Hadith of the Day, or Quote of the Day social engagement record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "mode": { "type": "string", "enum": ["ayah", "hadith", "quote"] },
+        "badge": { "type": "string" },
+        "title": { "type": "string" },
+        "arabic": { "type": "string" },
+        "mainText": { "type": "string" },
+        "source": { "type": "string" },
+        "author": { "type": "string" },
+        "likesCount": { "type": "number" },
+        "hearts": { "type": "number" },
+        "likedBy": { "type": "array", "items": { "type": "string" } },
+        "recentLikers": { "type": "array", "items": { "type": "object" } },
+        "reactions": { "type": "object" },
+        "userReactions": { "type": "object" },
+        "sharesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "dateKey", "mode", "mainText"]
+    },
+    "DailyWisdomComment": {
+      "title": "DailyWisdomComment",
+      "description": "User comment or threaded reply on Ayah of the Day, Hadith of the Day, or Quote of the Day",
+      "type": "object",
+      "properties": {
+        "wisdomId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userAvatar": { "type": "string" },
+        "userRole": { "type": "string" },
+        "text": { "type": "string" },
+        "parentCommentId": { "type": "string" },
+        "replyToUser": { "type": "string" },
+        "likesCount": { "type": "number" },
+        "ameensCount": { "type": "number" },
+        "likedBy": { "type": "array", "items": { "type": "string" } },
+        "ameenedBy": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["wisdomId", "userId", "userName", "text", "createdAt"]
+    },
+    "WisdomComment": {
+      "title": "WisdomComment",
+      "description": "User comment or threaded reply on an Islamic Wisdom teaching card",
+      "type": "object",
+      "properties": {
+        "teachingId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userAvatar": { "type": "string" },
+        "userRole": { "type": "string" },
+        "text": { "type": "string" },
+        "parentCommentId": { "type": "string" },
+        "replyToUser": { "type": "string" },
+        "likesCount": { "type": "number" },
+        "likedBy": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teachingId", "userId", "userName", "text", "createdAt"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "User follow relationship to subscribe to creator reflections and receive new post notifications",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string" },
+        "followerName": { "type": "string" },
+        "followerPhoto": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "creatorPhoto": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "creatorId", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app and system notification document delivered to targeted recipients",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "type": { "type": "string" },
+        "postId": { "type": "string" },
+        "parentCommentId": { "type": "string" },
+        "text": { "type": "string" },
+        "read": { "type": "boolean" },
+        "actionUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "title", "createdAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "A 24-hour spiritual story or reflection created by a user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userAvatar": { "type": "string" },
+        "userRole": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "caption": { "type": "string" },
+        "ringStyle": { "type": "string" },
+        "category": { "type": "string" },
+        "ayahRef": { "type": "string" },
+        "likesCount": { "type": "number" },
+        "likedBy": { "type": "array", "items": { "type": "string" } },
+        "commentsCount": { "type": "number" },
+        "viewsCount": { "type": "number" },
+        "viewedBy": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "mediaUrl", "createdAt"]
+    },
+    "StoryComment": {
+      "title": "StoryComment",
+      "description": "A text comment on a user's 24h spiritual story",
+      "type": "object",
+      "properties": {
+        "storyId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userAvatar": { "type": "string" },
+        "userRole": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "likesCount": { "type": "number" }
+      },
+      "required": ["storyId", "userId", "userName", "text", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator authorization record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "superadmin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role"]
+    },
+    "DeletedKhatamVideo": {
+      "title": "DeletedKhatamVideo",
+      "description": "Admin-only tombstone record for removed Khatam Journey videos",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "deletedBy": { "type": "string" },
+        "deletedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId"]
+    },
+    "HaramainVideo": {
+      "title": "HaramainVideo",
+      "description": "Admin-curated live stream or video card for Haramain 4K Live section",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "embedUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "category": { "type": "string" },
+        "speaker": { "type": "string" },
+        "description": { "type": "string" },
+        "featured": { "type": "boolean" },
+        "isLive": { "type": "boolean" },
+        "likes": { "type": "number" },
+        "hearts": { "type": "number" },
+        "views": { "type": "number" },
+        "shares": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "url", "createdAt"]
+    },
+    "HaramainComment": {
+      "title": "HaramainComment",
+      "description": "User comment or reply on a Haramain 4K Live video",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "text": { "type": "string" },
+        "parentCommentId": { "type": "string" },
+        "likesCount": { "type": "number" },
+        "ameensCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "userId", "text", "createdAt"]
+    },
+    "DeletedHaramainVideo": {
+      "title": "DeletedHaramainVideo",
+      "description": "Tombstone marker for an admin-deleted Haramain 4K Live video",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "deletedBy": { "type": "string" },
+        "deletedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId"]
+    },
+    "PostReport": {
+      "title": "PostReport",
+      "description": "Community moderation report on a feed post",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "reporterId": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "reason", "createdAt"]
+    },
+    "RedeemedGatePass": {
+      "title": "RedeemedGatePass",
+      "description": "Single-use VIP Gate Pass redemption lock",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "redeemedBy": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "validUntil": { "type": "string" },
+        "durationDays": { "type": "number" },
+        "redeemedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "redeemedBy"]
+    },
+    "CreatorMessage": {
+      "title": "CreatorMessage",
+      "description": "Direct feedback or support message sent to sanctuary founders",
+      "type": "object",
+      "properties": {
+        "toEmail": { "type": "string" },
+        "senderName": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["message", "senderName"]
+    },
+    "GratitudeEntry": {
+      "title": "GratitudeEntry",
+      "description": "Personal Alhamdulillah gratitude journal entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "text": { "type": "string" },
+        "mood": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "createdAt"]
+    },
+    "SecondaryProfile": {
+      "title": "SecondaryProfile",
+      "description": "Email-keyed profile lookup document",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "bio": { "type": "string" },
+        "isPremium": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid"]
+    },
+    "FirdausCharityConfig": {
+      "title": "FirdausCharityConfig",
+      "description": "Admin-controlled configuration, contact details, banner announcement, and aggregate impact metrics for Firdaus Charity Organisation",
+      "type": "object",
+      "properties": {
+        "groupTitle": { "type": "string", "maxLength": 140 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "bannerAnnouncement": { "type": "string", "maxLength": 500 },
+        "isVerified": { "type": "boolean" },
+        "isPaused": { "type": "boolean" },
+        "chatLocked": { "type": "boolean" },
+        "contactEmail": { "type": "string", "maxLength": 200 },
+        "contactPhone": { "type": "string", "maxLength": 60 },
+        "whatsappLink": { "type": "string", "maxLength": 400 },
+        "paymentInstructions": { "type": "string", "maxLength": 1500 },
+        "donationMethods": { "type": "array", "items": { "type": "string" } },
+        "totalRaisedUsd": { "type": "number" },
+        "totalGoalUsd": { "type": "number" },
+        "totalCoinsDonated": { "type": "number" },
+        "beneficiariesCount": { "type": "number" },
+        "deletedDefaultIds": { "type": "array", "items": { "type": "string" } },
+        "updatedBy": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupTitle", "isVerified", "isPaused", "chatLocked"]
+    },
+    "FirdausCharityCampaign": {
+      "title": "FirdausCharityCampaign",
+      "description": "Humanitarian campaign managed by Firdaus Charity Organisation administrators",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "enum": ["water", "orphans", "food", "education", "medical", "mosque"] },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "location": { "type": "string", "maxLength": 160 },
+        "imageUrl": { "type": "string", "maxLength": 1500 },
+        "goalUsd": { "type": "number" },
+        "raisedUsd": { "type": "number" },
+        "coinsContributed": { "type": "number" },
+        "donorsCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "completed", "paused"] },
+        "featured": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "goalUsd", "status"]
+    },
+    "FirdausCharityDonation": {
+      "title": "FirdausCharityDonation",
+      "description": "Verified Noor Coin Sadaqah or pending USD charity pledge linked to a Firdaus campaign",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "campaignId": { "type": "string", "maxLength": 128 },
+        "campaignTitle": { "type": "string", "maxLength": 200 },
+        "donorId": { "type": "string", "maxLength": 128 },
+        "donorName": { "type": "string", "maxLength": 120 },
+        "amountUsd": { "type": "number" },
+        "coinsAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["noor_coins", "hasanat_waqf", "mobile_money", "bank_transfer", "pledge"] },
+        "note": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["campaignId", "donorId", "paymentMethod", "status"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": "AdminRecord",
+      "description": "Verified administrator UID allowlist"
+    },
+    "/profiles/{email}": {
+      "schema": "SecondaryProfile",
+      "description": "Email-keyed profile index"
+    },
+    "/stories/{storyId}": {
+      "schema": "Story",
+      "description": "Spiritual Stories and moments published by real users"
+    },
+    "/stories/{storyId}/comments/{commentId}": {
+      "schema": "StoryComment",
+      "description": "Comments left on user spiritual stories"
+    },
+    "/user_follows/{followId}": {
+      "schema": "Follow",
+      "description": "User follows for creator subscriptions and new post alerts"
+    },
+    "/follows/{followId}": {
+      "schema": "Follow",
+      "description": "User follows for creator subscriptions and new post alerts"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "User notifications delivered to specific recipients"
+    },
+    "/islamic_teachings/{teachingId}": {
+      "schema": "IslamicTeaching",
+      "description": "Admin-curated visual teachings and Hadith picture cards"
+    },
+    "/islamic_teachings/{teachingId}/comments/{commentId}": {
+      "schema": "WisdomComment",
+      "description": "Comments left on Islamic Wisdom teaching cards"
+    },
+    "/informational_cards/{cardId}": {
+      "schema": "IslamicTeaching",
+      "description": "Admin-curated informational wisdom cards"
+    },
+    "/informational_cards/{cardId}/comments/{commentId}": {
+      "schema": "WisdomComment",
+      "description": "Comments left on informational wisdom cards"
+    },
+    "/wisdom_cards/{cardId}": {
+      "schema": "IslamicTeaching",
+      "description": "Admin-curated prophetic wisdom cards"
+    },
+    "/wisdom_cards/{cardId}/comments/{commentId}": {
+      "schema": "WisdomComment",
+      "description": "Comments left on prophetic wisdom cards"
+    },
+    "/khatam_videos/{videoId}": {
+      "schema": "KhatamVideo",
+      "description": "Admin-curated videos for the Khatam Journey"
+    },
+    "/khatam_videos/{videoId}/comments/{commentId}": {
+      "schema": "KhatamComment",
+      "description": "Comments and threaded replies on Khatam Journey videos"
+    },
+    "/deleted_khatam_videos/{videoId}": {
+      "schema": "DeletedKhatamVideo",
+      "description": "Admin-only deleted video tombstones for Khatam Journey"
+    },
+    "/haramain_videos/{videoId}": {
+      "schema": "HaramainVideo",
+      "description": "Admin-curated 4K live streams and video cards for Haramain Live"
+    },
+    "/haramain_videos/{videoId}/comments/{commentId}": {
+      "schema": "HaramainComment",
+      "description": "Comments and threaded replies on Haramain 4K Live videos"
+    },
+    "/deleted_haramain_videos/{videoId}": {
+      "schema": "DeletedHaramainVideo",
+      "description": "Admin-only deleted video tombstones for Haramain 4K Live"
+    },
+    "/admin_config/{configId}": {
+      "schema": "AdminConfig",
+      "description": "Secure admin configuration and overseer authorization settings"
+    },
+    "/activity_logs/{logId}": {
+      "schema": "ActivityLog",
+      "description": "Real-time system activity logs and event feeds"
+    },
+    "/announcements/{announcementId}": {
+      "schema": "Announcement",
+      "description": "Admin-only global broadcasts sent to app users"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User records"
+    },
+    "/users/{userId}/adhkarProgress/{progressId}": {
+      "schema": "AdhkarProgress",
+      "description": "User daily adhkar completion tracking"
+    },
+    "/users/{userId}/ayahBookmarks/{bookmarkId}": {
+      "schema": "AyahBookmark",
+      "description": "User saved ayahs"
+    },
+    "/users/{userId}/voiceReflections/{reflectionId}": {
+      "schema": "VoiceReflection",
+      "description": "User recorded voice reflections"
+    },
+    "/users/{userId}/gratitude_entries/{entryId}": {
+      "schema": "GratitudeEntry",
+      "description": "User personal gratitude journal entries"
+    },
+    "/users/{userId}/gratitudeEntries/{entryId}": {
+      "schema": "GratitudeEntry",
+      "description": "User personal gratitude journal entries"
+    },
+    "/users/{userId}/downloadedSurahs/{surahId}": {
+      "schema": "DownloadedSurah",
+      "description": "User offline-downloaded surahs"
+    },
+    "/gratitude_entries/{entryId}": {
+      "schema": "GratitudeEntry",
+      "description": "Legacy top-level gratitude entries"
+    },
+    "/posts/{postId}": {
+      "schema": "ActivityLog",
+      "description": "NoorTalk community feed posts"
+    },
+    "/post_reports/{reportId}": {
+      "schema": "PostReport",
+      "description": "Moderation reports submitted by community members"
+    },
+    "/redeemed_gate_passes/{passId}": {
+      "schema": "RedeemedGatePass",
+      "description": "Redeemed VIP gate passes"
+    },
+    "/creator_messages/{msgId}": {
+      "schema": "CreatorMessage",
+      "description": "Feedback messages sent to founders"
+    },
+    "/rooms/{roomId}": {
+      "schema": "ChatRoom",
+      "description": "Chat rooms"
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages within a room"
+    },
+    "/ai_conversations/{convId}": {
+      "schema": "AIConversation",
+      "description": "Historical AI chats"
+    },
+    "/ai_conversations/{convId}/messages/{msgId}": {
+      "schema": "AIMessage",
+      "description": "Messages in an AI chat"
+    },
+    "/listings/{listingId}": {
+      "schema": "Listing",
+      "description": "Marketplace listings"
+    },
+    "/seller_profiles/{sellerId}": {
+      "schema": "SellerProfile",
+      "description": "Verified premium marketplace seller storefront and onboarding profiles"
+    },
+    "/marketplace_orders/{orderId}": {
+      "schema": "MarketplaceOrder",
+      "description": "Marketplace supermarket orders"
+    },
+    "/chat_requests/{requestId}": {
+      "schema": "ChatRequest",
+      "description": "Pending chat requests"
+    },
+    "/friend_requests/{requestId}": {
+      "schema": "FriendRequest",
+      "description": "User connection requests"
+    },
+    "/firdaus_charity_config/{configId}": {
+      "schema": "FirdausCharityConfig",
+      "description": "Official Firdaus Charity Organisation configuration and live broadcast state"
+    },
+    "/firdaus_charity_campaigns/{campaignId}": {
+      "schema": "FirdausCharityCampaign",
+      "description": "Active and historical charity campaigns for Firdaus Charity Organisation"
+    },
+    "/firdaus_charity_donations/{donationId}": {
+      "schema": "FirdausCharityDonation",
+      "description": "Sadaqah Noor Coin donations and financial pledges submitted by users"
+    },
+    "/daily_wisdom/{wisdomId}": {
+      "schema": "DailyWisdomEntry",
+      "description": "Shared likes, reactions, fellow liker previews, and share counts for Daily Ayah, Hadith, and Quote"
+    },
+    "/daily_wisdom/{wisdomId}/comments/{commentId}": {
+      "schema": "DailyWisdomComment",
+      "description": "Community comments and threaded replies on Daily Ayah, Hadith, and Quote"
+    }
+  }
+}

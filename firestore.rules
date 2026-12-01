@@ -1,0 +1,724 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailId(email) {
+      return email is string && email.size() > 2 && email.size() <= 200 && email.matches('^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Verified Admin Check (No spoofable email regex; verifies email_verified or trusted admin record)
+    function isAdmin() {
+      return isSignedIn() && (
+        (
+          request.auth.token.email_verified == true &&
+          request.auth.token.email in [
+            'ssalilukia9@gmail.com',
+            'admin@sanctuary.app',
+            'hamloria@sanctuary.app',
+            'salil@sanctuary.app',
+            'admin@habibisanctuary.com'
+          ]
+        ) ||
+        request.auth.uid in ['hamloria', '0207', '0214', 'ssalilukia9', 'salil_admin'] ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isVerifiedPremiumUser() {
+      return isSignedIn() && (
+        isAdmin() ||
+        (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isPremium == true
+        )
+      );
+    }
+
+    // Entity Validation Helpers
+    function isValidUserPayload(data) {
+      return data is map
+        && (!('uid' in data) || (data.uid is string && data.uid.size() <= 128))
+        && (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 200))
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && (!('role' in data) || (data.role is string && data.role.size() <= 32))
+        && (!('hasanat' in data) || data.hasanat is number || data.hasanat is int)
+        && (!('coins' in data) || data.coins is number || data.coins is int);
+    }
+
+    function isValidSharedCuratedPayload(data) {
+      return data is map
+        && (!('title' in data) || (data.title is string && data.title.size() <= 300))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 5000))
+        && (!('content' in data) || (data.content is string && data.content.size() <= 8000))
+        && (!('url' in data) || (data.url is string && data.url.size() <= 1000))
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 1500000))
+        && (!('likedBy' in data) || (data.likedBy is list && data.likedBy.size() <= 5000))
+        && (!('recentLikers' in data) || (data.recentLikers is list && data.recentLikers.size() <= 60));
+    }
+
+    function isValidDailyWisdomPayload(data) {
+      return data is map
+        && (!('mode' in data) || (data.mode in ['ayah', 'hadith', 'quote']))
+        && (!('dateKey' in data) || (data.dateKey is string && data.dateKey.size() <= 32))
+        && (!('badge' in data) || (data.badge is string && data.badge.size() <= 300))
+        && (!('title' in data) || (data.title is string && data.title.size() <= 300))
+        && (!('mainText' in data) || (data.mainText is string && data.mainText.size() <= 4000))
+        && (!('arabic' in data) || data.arabic == null || (data.arabic is string && data.arabic.size() <= 4000))
+        && (!('source' in data) || (data.source is string && data.source.size() <= 300))
+        && (!('author' in data) || (data.author is string && data.author.size() <= 200))
+        && (!('likedBy' in data) || (data.likedBy is list && data.likedBy.size() <= 5000))
+        && (!('recentLikers' in data) || (data.recentLikers is list && data.recentLikers.size() <= 60))
+        && (!('likesCount' in data) || data.likesCount is number || data.likesCount is int)
+        && (!('sharesCount' in data) || data.sharesCount is number || data.sharesCount is int)
+        && (!('commentsCount' in data) || data.commentsCount is number || data.commentsCount is int);
+    }
+
+    function isValidCommentPayload(data) {
+      return data is map
+        && (!('userId' in data) || (data.userId is string && data.userId.size() <= 128))
+        && (!('userName' in data) || (data.userName is string && data.userName.size() <= 120))
+        && (!('text' in data) || (data.text is string && data.text.size() > 0 && data.text.size() <= 2500))
+        && (!('likedBy' in data) || (data.likedBy is list && data.likedBy.size() <= 5000))
+        && (!('ameenedBy' in data) || (data.ameenedBy is list && data.ameenedBy.size() <= 5000));
+    }
+
+    function isValidPostPayload(data) {
+      return data is map
+        && (!('userId' in data) || (data.userId is string && data.userId.size() <= 128))
+        && (!('content' in data) || (data.content is string && data.content.size() <= 8000))
+        && (!('caption' in data) || (data.caption is string && data.caption.size() <= 2000))
+        && (!('comments' in data) || (data.comments is list && data.comments.size() <= 500));
+    }
+
+    function isValidSellerProfilePayload(data) {
+      return data is map
+        && (!('sellerId' in data) || (data.sellerId is string && data.sellerId.size() <= 128))
+        && ('storeName' in data && data.storeName is string && data.storeName.size() >= 2 && data.storeName.size() <= 120)
+        && ('howOrdersMade' in data && data.howOrdersMade is string && data.howOrdersMade.size() >= 5 && data.howOrdersMade.size() <= 2000)
+        && ('confirmationSla' in data && data.confirmationSla is string && data.confirmationSla.size() <= 120)
+        && (!('partners' in data) || data.partners == null || (data.partners is string && data.partners.size() <= 1000))
+        && ('countriesServed' in data && data.countriesServed is list && data.countriesServed.size() > 0 && data.countriesServed.size() <= 250)
+        && ('deliveryMethods' in data && data.deliveryMethods is list && data.deliveryMethods.size() > 0 && data.deliveryMethods.size() <= 20);
+    }
+
+    function isValidListingPayload(data) {
+      return data is map
+        && (!('sellerId' in data) || (data.sellerId is string && data.sellerId.size() <= 128))
+        && (!('title' in data) || (data.title is string && data.title.size() <= 200))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 5000))
+        && (!('price' in data) || data.price is number || data.price is int)
+        && (!('stockCount' in data) || data.stockCount is number || data.stockCount is int)
+        && (!('images' in data) || (data.images is list && data.images.size() <= 12))
+        && (!('features' in data) || (data.features is list && data.features.size() <= 30))
+        && (!('shippingCountries' in data) || (data.shippingCountries is list && data.shippingCountries.size() <= 250))
+        && (!('deliveryMethods' in data) || (data.deliveryMethods is list && data.deliveryMethods.size() <= 20))
+        && (!('reviews' in data) || (data.reviews is list && data.reviews.size() <= 500));
+    }
+
+    function isValidOrderPayload(data) {
+      return data is map
+        && ('buyerId' in data && data.buyerId is string && data.buyerId.size() <= 128)
+        && ('deliveryCountry' in data && data.deliveryCountry is string && data.deliveryCountry.size() <= 120)
+        && ('paymentMethod' in data && data.paymentMethod in ['coins', 'cash_delivery', 'whatsapp_escrow'])
+        && ('items' in data && data.items is list && data.items.size() > 0 && data.items.size() <= 100)
+        && ('sellerIds' in data && data.sellerIds is list && data.sellerIds.size() <= 50);
+    }
+
+    function isValidRoomPayload(data) {
+      return data is map
+        && (!('name' in data) || (data.name is string && data.name.size() <= 140))
+        && (!('type' in data) || (data.type in ['private', 'group', 'business']))
+        && (!('participants' in data) || (data.participants is list && data.participants.size() <= 500))
+        && (!('lastMessage' in data) || (data.lastMessage is string && data.lastMessage.size() <= 1000));
+    }
+
+    function isValidMessagePayload(data) {
+      return data is map
+        && (!('senderId' in data) || (data.senderId is string && data.senderId.size() <= 128))
+        && (!('text' in data) || (data.text is string && data.text.size() <= 4000))
+        && (!('senderName' in data) || (data.senderName is string && data.senderName.size() <= 120));
+    }
+
+    function isValidStoryPayload(data) {
+      return data is map
+        && (!('userId' in data) || (data.userId is string && data.userId.size() <= 128))
+        && (!('caption' in data) || (data.caption is string && data.caption.size() <= 1000))
+        && (!('mediaUrl' in data) || (data.mediaUrl is string && data.mediaUrl.size() <= 2000000))
+        && (!('viewedBy' in data) || (data.viewedBy is list && data.viewedBy.size() <= 5000))
+        && (!('likedBy' in data) || (data.likedBy is list && data.likedBy.size() <= 5000));
+    }
+
+    function isValidFirdausConfigPayload(data) {
+      return data is map
+        && (!('groupTitle' in data) || (data.groupTitle is string && data.groupTitle.size() <= 140))
+        && (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 200))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 3000))
+        && (!('bannerAnnouncement' in data) || (data.bannerAnnouncement is string && data.bannerAnnouncement.size() <= 500))
+        && (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 200))
+        && (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 60))
+        && (!('whatsappLink' in data) || (data.whatsappLink is string && data.whatsappLink.size() <= 400))
+        && (!('paymentInstructions' in data) || (data.paymentInstructions is string && data.paymentInstructions.size() <= 1500))
+        && (!('donationMethods' in data) || (data.donationMethods is list && data.donationMethods.size() <= 20))
+        && (!('deletedDefaultIds' in data) || (data.deletedDefaultIds is list && data.deletedDefaultIds.size() <= 50))
+        && (!('totalRaisedUsd' in data) || data.totalRaisedUsd is number || data.totalRaisedUsd is int)
+        && (!('totalGoalUsd' in data) || data.totalGoalUsd is number || data.totalGoalUsd is int)
+        && (!('totalCoinsDonated' in data) || data.totalCoinsDonated is number || data.totalCoinsDonated is int)
+        && (!('beneficiariesCount' in data) || data.beneficiariesCount is number || data.beneficiariesCount is int);
+    }
+
+    function isValidFirdausCampaignPayload(data) {
+      return data is map
+        && (!('title' in data) || (data.title is string && data.title.size() > 0 && data.title.size() <= 200))
+        && (!('category' in data) || (data.category in ['water', 'orphans', 'food', 'education', 'medical', 'mosque']))
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 2000))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 160))
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 1500))
+        && (!('goalUsd' in data) || data.goalUsd is number || data.goalUsd is int)
+        && (!('raisedUsd' in data) || data.raisedUsd is number || data.raisedUsd is int)
+        && (!('coinsContributed' in data) || data.coinsContributed is number || data.coinsContributed is int)
+        && (!('donorsCount' in data) || data.donorsCount is number || data.donorsCount is int)
+        && (!('status' in data) || (data.status in ['active', 'completed', 'paused']));
+    }
+
+    function isValidFirdausDonationPayload(data) {
+      return data is map
+        && ('campaignId' in data && data.campaignId is string && data.campaignId.size() > 0 && data.campaignId.size() <= 128)
+        && (!('campaignTitle' in data) || (data.campaignTitle is string && data.campaignTitle.size() <= 200))
+        && ('donorId' in data && data.donorId is string && data.donorId.size() > 0 && data.donorId.size() <= 128)
+        && (!('donorName' in data) || (data.donorName is string && data.donorName.size() <= 120))
+        && (!('amountUsd' in data) || data.amountUsd is number || data.amountUsd is int)
+        && (!('coinsAmount' in data) || data.coinsAmount is number || data.coinsAmount is int)
+        && ('paymentMethod' in data && data.paymentMethod in ['noor_coins', 'hasanat_waqf', 'mobile_money', 'bank_transfer', 'pledge'])
+        && (!('note' in data) || (data.note is string && data.note.size() <= 500))
+        && ('status' in data && data.status in ['pending', 'verified', 'rejected']);
+    }
+
+    function isRoomPublicOrMember(roomId) {
+      return get(/databases/$(database)/documents/rooms/$(roomId)).data.type in ['group', 'business']
+        || (
+          get(/databases/$(database)/documents/rooms/$(roomId)).data.participants is list &&
+          request.auth.uid in get(/databases/$(database)/documents/rooms/$(roomId)).data.participants
+        );
+    }
+
+    // Diagnostic / Test Connection
+    match /test/connection {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Explicit Trusted Admins Roster
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin() && isValidId(adminId);
+    }
+
+    // Secure Admin Configuration (Read limited to signed-in session; write strictly Admin-only)
+    match /admin_config/{configId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin() && isValidId(configId);
+    }
+
+    // Global Broadcast Announcements (Admin-only create/edit/delete)
+    match /announcements/{announcementId} {
+      allow read: if isSignedIn();
+      allow create, update: if isAdmin() && isValidId(announcementId) && isValidSharedCuratedPayload(incoming());
+      allow delete: if isAdmin() && isValidId(announcementId);
+    }
+
+    // Khatam Journey Videos (Admin-only add/edit/delete; users react/view/comment)
+    match /khatam_videos/{videoId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin() && isValidId(videoId) && isValidSharedCuratedPayload(incoming());
+      allow update: if isSignedIn() && isValidId(videoId) && isValidSharedCuratedPayload(incoming()) && (
+        isAdmin() ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'hearts', 'reactions', 'views', 'shares', 'commentsCount', 'updatedAt'])
+      );
+      allow delete: if isAdmin() && isValidId(videoId);
+
+      match /comments/{commentId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && isValidId(commentId) && isValidCommentPayload(incoming()) && (incoming().userId == request.auth.uid || isAdmin());
+        allow update: if isSignedIn() && isValidId(commentId) && isValidCommentPayload(incoming()) && (
+          isAdmin() ||
+          existing().userId == request.auth.uid ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'ameensCount', 'likedBy', 'ameenedBy', 'reactions'])
+        );
+        allow delete: if isSignedIn() && isValidId(commentId) && (existing().userId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // Deleted Khatam Videos Tombstones (Admin-only writes)
+    match /deleted_khatam_videos/{videoId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin() && isValidId(videoId);
+    }
+
+    // Haramain 4K Live Streams & Videos (Admin-only add/edit/delete; signed-in users react/view/comment)
+    match /haramain_videos/{videoId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin() && isValidId(videoId) && isValidSharedCuratedPayload(incoming());
+      allow update: if isSignedIn() && isValidId(videoId) && isValidSharedCuratedPayload(incoming()) && (
+        isAdmin() ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'hearts', 'reactions', 'views', 'shares', 'commentsCount', 'updatedAt'])
+      );
+      allow delete: if isAdmin() && isValidId(videoId);
+
+      match /comments/{commentId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && isValidId(commentId) && isValidCommentPayload(incoming()) && (incoming().userId == request.auth.uid || isAdmin());
+        allow update: if isSignedIn() && isValidId(commentId) && isValidCommentPayload(incoming()) && (
+          isAdmin() ||
+          existing().userId == request.auth.uid ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'ameensCount', 'likedBy', 'ameenedBy', 'reactions'])
+        );
+        allow delete: if isSignedIn() && isValidId(commentId) && (existing().userId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // Deleted Haramain Videos Tombstones (Admin-only writes)
+    match /deleted_haramain_videos/{videoId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin() && isValidId(videoId);
+    }
+
+    // Islamic Wisdom & Informational Cards (Admin-only add/edit/delete; users react/view/comment)
+    match /islamic_teachings/{teachingId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin() && isValidId(teachingId) && isValidSharedCuratedPayload(incoming());
+      allow update: if isSignedIn() && isValidId(teachingId) && isValidSharedCuratedPayload(incoming()) && (
+        isAdmin() ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'likesCount', 'hearts', 'likedBy', 'recentLikers', 'userReactions', 'reactions', 'views', 'shares', 'sharesCount', 'commentsCount', 'updatedAt'])
+      );
+      allow delete: if isAdmin() && isValidId(teachingId);
+
+      match /comments/{commentId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && isValidId(commentId) && isValidCommentPayload(incoming()) && (incoming().userId == request.auth.uid || isAdmin());
+        allow update: if isSignedIn() && isValidId(commentId) && isValidCommentPayload(incoming()) && (
+          isAdmin() ||
+          existing().userId == request.auth.uid ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'ameensCount', 'likedBy', 'ameenedBy', 'reactions'])
+        );
+        allow delete: if isSignedIn() && isValidId(commentId) && (existing().userId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // Daily Wisdom Entries (Ayah of the Day, Hadith of the Day, Quote of the Day — Fellow users can like, react, share & comment)
+    match /daily_wisdom/{wisdomId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(wisdomId) && isValidDailyWisdomPayload(incoming());
+      allow update: if isSignedIn() && isValidId(wisdomId) && isValidDailyWisdomPayload(incoming()) && (
+        isAdmin() ||
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'likesCount', 'hearts', 'likes', 'likedBy', 'recentLikers',
+          'reactions', 'userReactions', 'sharesCount', 'shares', 'commentsCount', 'updatedAt'
+        ])
+      );
+      allow delete: if isAdmin() && isValidId(wisdomId);
+
+      match /comments/{commentId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && isValidId(commentId) && isValidCommentPayload(incoming()) && (incoming().userId == request.auth.uid || isAdmin());
+        allow update: if isSignedIn() && isValidId(commentId) && isValidCommentPayload(incoming()) && (
+          isAdmin() ||
+          existing().userId == request.auth.uid ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'ameensCount', 'likedBy', 'ameenedBy', 'reactions'])
+        );
+        allow delete: if isSignedIn() && isValidId(commentId) && (existing().userId == request.auth.uid || isAdmin());
+      }
+    }
+
+    match /informational_cards/{cardId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin() && isValidId(cardId) && isValidSharedCuratedPayload(incoming());
+      allow update: if isSignedIn() && isValidId(cardId) && isValidSharedCuratedPayload(incoming()) && (
+        isAdmin() ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'hearts', 'reactions', 'views', 'shares', 'commentsCount', 'updatedAt'])
+      );
+      allow delete: if isAdmin() && isValidId(cardId);
+
+      match /comments/{commentId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && isValidId(commentId) && isValidCommentPayload(incoming()) && (incoming().userId == request.auth.uid || isAdmin());
+        allow update: if isSignedIn() && isValidId(commentId) && isValidCommentPayload(incoming()) && (
+          isAdmin() ||
+          existing().userId == request.auth.uid ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'likedBy', 'reactions'])
+        );
+        allow delete: if isSignedIn() && isValidId(commentId) && (existing().userId == request.auth.uid || isAdmin());
+      }
+    }
+
+    match /wisdom_cards/{cardId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin() && isValidId(cardId) && isValidSharedCuratedPayload(incoming());
+      allow update: if isSignedIn() && isValidId(cardId) && isValidSharedCuratedPayload(incoming()) && (
+        isAdmin() ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'hearts', 'reactions', 'views', 'shares', 'commentsCount', 'updatedAt'])
+      );
+      allow delete: if isAdmin() && isValidId(cardId);
+
+      match /comments/{commentId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && isValidId(commentId) && isValidCommentPayload(incoming()) && (incoming().userId == request.auth.uid || isAdmin());
+        allow update: if isSignedIn() && isValidId(commentId) && isValidCommentPayload(incoming()) && (
+          isAdmin() ||
+          existing().userId == request.auth.uid ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'likedBy', 'reactions'])
+        );
+        allow delete: if isSignedIn() && isValidId(commentId) && (existing().userId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // User Profiles & Private Subcollections (No self-elevation to admin/superadmin)
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(userId) && isValidUserPayload(incoming()) && (
+        isAdmin() ||
+        (isOwner(userId) && (!('role' in incoming()) || !(incoming().role in ['admin', 'superadmin'])))
+      );
+      allow update: if isSignedIn() && isValidId(userId) && isValidUserPayload(incoming()) && (
+        isAdmin() ||
+        (isOwner(userId) && (
+          !('role' in incoming()) ||
+          ('role' in existing() && incoming().role == existing().role) ||
+          !(incoming().role in ['admin', 'superadmin'])
+        )) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['coins'])
+      );
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      match /ayahBookmarks/{bookmarkId} {
+        allow read, write: if isValidId(bookmarkId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /adhkarProgress/{progressId} {
+        allow read, write: if isValidId(progressId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /voiceReflections/{reflectionId} {
+        allow read, write: if isValidId(reflectionId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /gratitude_entries/{entryId} {
+        allow read, write: if isValidId(entryId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /gratitudeEntries/{entryId} {
+        allow read, write: if isValidId(entryId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /downloadedSurahs/{surahId} {
+        allow read, write: if isValidId(surahId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Secondary Profiles (Email-keyed index)
+    match /profiles/{email} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidEmailId(email) && (incoming().uid == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // Activity Logs
+    match /activity_logs/{logId} {
+      allow read: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(logId) && (!('userId' in incoming()) || incoming().userId == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin() && isValidId(logId);
+    }
+
+    // Top-level Gratitude Entries Fallback
+    match /gratitude_entries/{entryId} {
+      allow read: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(entryId) && (incoming().userId == request.auth.uid || isAdmin());
+      allow update, delete: if isValidId(entryId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+    }
+
+    // NoorTalk Feed Posts (Owners or Admins edit/delete posts; authenticated users may like/comment/react/report)
+    match /posts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(postId) && isValidPostPayload(incoming()) && (incoming().userId == request.auth.uid || isAdmin());
+      allow update: if isSignedIn() && isValidId(postId) && isValidPostPayload(incoming()) && (
+        isAdmin() ||
+        existing().userId == request.auth.uid ||
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'userVotes', 'supportCount', 'reconsiderCount', 'comments',
+          'sharesCount', 'viewsCount', 'reactions', 'isFlagged', 'approved'
+        ])
+      );
+      allow delete: if isSignedIn() && isValidId(postId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // Chat Rooms & Messages (Enforced room membership & Admin/creator group controls)
+    match /rooms/{roomId} {
+      allow get, list: if isSignedIn() && (
+        existing().type in ['group', 'business'] ||
+        (existing().participants is list && request.auth.uid in existing().participants) ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() && isValidId(roomId) && isValidRoomPayload(incoming()) && (
+        isAdmin() ||
+        (
+          incoming().participants is list &&
+          request.auth.uid in incoming().participants &&
+          (
+            incoming().type == 'private' ||
+            (!('createdBy' in incoming()) || incoming().createdBy == request.auth.uid)
+          )
+        )
+      );
+      allow update: if isSignedIn() && isValidId(roomId) && isValidRoomPayload(incoming()) && (
+        isAdmin() ||
+        ('createdBy' in existing() && existing().createdBy == request.auth.uid) ||
+        (existing().type == 'private' && existing().participants is list && request.auth.uid in existing().participants) ||
+        (
+          (existing().type in ['group', 'business'] || (existing().participants is list && request.auth.uid in existing().participants)) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'updatedAt', 'pinnedMessage'])
+        )
+      );
+      allow delete: if isSignedIn() && isValidId(roomId) && (
+        isAdmin() ||
+        (existing().type == 'private' && existing().participants is list && request.auth.uid in existing().participants) ||
+        (('createdBy' in existing() && existing().createdBy == request.auth.uid) && !(roomId in ['group_firdaws_charity', 'group_ummah_general', 'group_quran_circle']))
+      );
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn() && isValidId(messageId) && (isAdmin() || isRoomPublicOrMember(roomId));
+        allow create: if isSignedIn() && isValidId(messageId) && isValidMessagePayload(incoming()) && (
+          isAdmin() ||
+          (incoming().senderId == request.auth.uid && isRoomPublicOrMember(roomId))
+        );
+        allow update: if isSignedIn() && isValidId(messageId) && isValidMessagePayload(incoming()) && (
+          isAdmin() ||
+          existing().senderId == request.auth.uid ||
+          (isRoomPublicOrMember(roomId) && incoming().diff(existing()).affectedKeys().hasOnly(['isPinned', 'reactions']))
+        );
+        allow delete: if isSignedIn() && isValidId(messageId) && (isAdmin() || existing().senderId == request.auth.uid);
+      }
+    }
+
+    // AI Conversations (Strictly scoped to conversation owner or admin)
+    match /ai_conversations/{convId} {
+      allow get, list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(convId) && (incoming().userId == request.auth.uid || isAdmin());
+      allow update, delete: if isSignedIn() && isValidId(convId) && (existing().userId == request.auth.uid || isAdmin());
+
+      match /messages/{msgId} {
+        allow read, write: if isSignedIn() && isValidId(msgId) && (
+          isAdmin() ||
+          get(/databases/$(database)/documents/ai_conversations/$(convId)).data.userId == request.auth.uid
+        );
+      }
+    }
+
+    // Verified Supermarket Seller Onboarding Profiles (Premium + Onboarding Required)
+    match /seller_profiles/{sellerId} {
+      allow read: if isSignedIn();
+      allow create, update: if isValidId(sellerId)
+        && isValidSellerProfilePayload(incoming())
+        && incoming().sellerId == sellerId
+        && (
+          isAdmin() ||
+          (isOwner(sellerId) && isVerifiedPremiumUser())
+        );
+      allow delete: if isValidId(sellerId) && (isOwner(sellerId) || isAdmin());
+    }
+
+    // Marketplace Listings (Premium Sellers with Completed Onboarding Questionnaire or Admin)
+    match /listings/{listingId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(listingId) && isValidListingPayload(incoming()) && (
+        isAdmin() ||
+        (
+          incoming().sellerId == request.auth.uid &&
+          isVerifiedPremiumUser() &&
+          exists(/databases/$(database)/documents/seller_profiles/$(request.auth.uid))
+        )
+      );
+      allow update: if isSignedIn() && isValidId(listingId) && isValidListingPayload(incoming()) && (
+        isAdmin() ||
+        existing().sellerId == request.auth.uid ||
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'flagged', 'flagReason', 'flaggedBy', 'flaggedAt',
+          'views', 'likes', 'reviews', 'rating', 'reviewsCount',
+          'stockCount', 'downloadCount'
+        ])
+      );
+      allow delete: if isSignedIn() && isValidId(listingId) && (existing().sellerId == request.auth.uid || isAdmin());
+    }
+
+    // Supermarket Orders (Buyer & Involved Sellers or Admin)
+    match /marketplace_orders/{orderId} {
+      allow get, list: if isSignedIn() && (
+        existing().buyerId == request.auth.uid ||
+        (existing().sellerIds is list && request.auth.uid in existing().sellerIds) ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() && isValidId(orderId) && isValidOrderPayload(incoming()) && (
+        incoming().buyerId == request.auth.uid || isAdmin()
+      );
+      allow update: if isSignedIn() && isValidId(orderId) && (
+        isAdmin() ||
+        (existing().sellerIds is list && request.auth.uid in existing().sellerIds) ||
+        (existing().buyerId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+      );
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Friend Requests & Chat Requests (Scoped strictly to sender/recipient/admin)
+    match /friend_requests/{requestId} {
+      allow get, list: if isSignedIn() && (existing().fromId == request.auth.uid || existing().toId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(requestId) && (incoming().fromId == request.auth.uid || isAdmin());
+      allow update, delete: if isSignedIn() && isValidId(requestId) && (existing().fromId == request.auth.uid || existing().toId == request.auth.uid || isAdmin());
+    }
+
+    match /chat_requests/{requestId} {
+      allow get, list: if isSignedIn() && (existing().fromId == request.auth.uid || existing().toId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(requestId) && (incoming().fromId == request.auth.uid || isAdmin());
+      allow update, delete: if isSignedIn() && isValidId(requestId) && (existing().fromId == request.auth.uid || existing().toId == request.auth.uid || isAdmin());
+    }
+
+    // Post Moderation Reports (Signed-in create; Admin review/resolve)
+    match /post_reports/{reportId} {
+      allow read: if isAdmin() || (isSignedIn() && (existing().reportedByUid == request.auth.uid || existing().reporterId == request.auth.uid));
+      allow create: if isSignedIn() && isValidId(reportId) && (
+        incoming().reportedByUid == request.auth.uid ||
+        incoming().reporterId == request.auth.uid ||
+        isAdmin()
+      );
+      allow update, delete: if isAdmin() && isValidId(reportId);
+    }
+
+    // User Follows
+    match /user_follows/{followId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(followId) && (incoming().followerId == request.auth.uid || isAdmin());
+      allow update, delete: if isSignedIn() && isValidId(followId) && (existing().followerId == request.auth.uid || isAdmin());
+    }
+
+    match /follows/{followId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(followId) && (incoming().followerId == request.auth.uid || isAdmin());
+      allow update, delete: if isSignedIn() && isValidId(followId) && (existing().followerId == request.auth.uid || isAdmin());
+    }
+
+    // Notifications (Scoped to recipient / broadcast / sender / admin)
+    match /notifications/{notificationId} {
+      allow get, list: if isSignedIn() && (
+        existing().recipientId == 'all' ||
+        existing().recipientId == request.auth.uid ||
+        existing().senderId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() && isValidId(notificationId) && (incoming().senderId == request.auth.uid || isAdmin());
+      allow update: if isSignedIn() && isValidId(notificationId) && (existing().recipientId == request.auth.uid || isAdmin());
+      allow delete: if isSignedIn() && isValidId(notificationId) && (existing().recipientId == request.auth.uid || existing().senderId == request.auth.uid || isAdmin());
+    }
+
+    // Spiritual Stories & Story Comments (Owner or Admin can edit/delete; authenticated users can react/comment)
+    match /stories/{storyId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(storyId) && isValidStoryPayload(incoming()) && (incoming().userId == request.auth.uid || isAdmin());
+      allow update: if isSignedIn() && isValidId(storyId) && isValidStoryPayload(incoming()) && (
+        isAdmin() ||
+        existing().userId == request.auth.uid ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'likedBy', 'commentsCount', 'viewsCount', 'viewedBy', 'reactions'])
+      );
+      allow delete: if isSignedIn() && isValidId(storyId) && (existing().userId == request.auth.uid || isAdmin());
+
+      match /comments/{commentId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && isValidId(commentId) && (incoming().userId == request.auth.uid || isAdmin());
+        allow update: if isSignedIn() && isValidId(commentId) && (
+          isAdmin() ||
+          existing().userId == request.auth.uid ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'reactions'])
+        );
+        allow delete: if isSignedIn() && isValidId(commentId) && (existing().userId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // Redeemed VIP Gate Passes (Atomic single-use creation; Admin oversight)
+    match /redeemed_gate_passes/{passId} {
+      allow get: if isSignedIn() && isValidId(passId);
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(passId) && incoming().redeemedBy == request.auth.uid;
+      allow update, delete: if isAdmin() && isValidId(passId);
+    }
+
+    // Founder / Creator Support Messages
+    match /creator_messages/{msgId} {
+      allow read, update, delete: if isAdmin() && isValidId(msgId);
+      allow create: if isSignedIn() && isValidId(msgId) && incoming().message is string && incoming().message.size() <= 4000;
+    }
+
+    // Firdaus Charity Organisation Config (Signed-in read; strictly Admin write)
+    match /firdaus_charity_config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if isSignedIn();
+      allow create, update: if isAdmin() && isValidId(configId) && isValidFirdausConfigPayload(incoming());
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // Firdaus Charity Campaigns (Signed-in read; Admin manage; Signed-in users increment contribution counters only)
+    match /firdaus_charity_campaigns/{campaignId} {
+      allow get: if isSignedIn() && isValidId(campaignId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(campaignId) && isValidFirdausCampaignPayload(incoming());
+      allow update: if isSignedIn() && isValidId(campaignId) && isValidFirdausCampaignPayload(incoming()) && (
+        isAdmin() ||
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['coinsContributed', 'donorsCount', 'raisedUsd', 'updatedAt']) &&
+          incoming().coinsContributed >= existing().coinsContributed &&
+          incoming().donorsCount >= existing().donorsCount &&
+          incoming().raisedUsd >= existing().raisedUsd
+        )
+      );
+      allow delete: if isAdmin() && isValidId(campaignId);
+    }
+
+    // Firdaus Charity Donations & Financial Pledges (Scoped to Donor or Admin)
+    match /firdaus_charity_donations/{donationId} {
+      allow get: if isSignedIn() && isValidId(donationId) && (existing().donorId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().donorId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(donationId) && isValidFirdausDonationPayload(incoming()) && (
+        isAdmin() ||
+        (
+          incoming().donorId == request.auth.uid &&
+          (
+            (incoming().paymentMethod == 'noor_coins' && incoming().status == 'verified') ||
+            (incoming().paymentMethod != 'noor_coins' && incoming().status == 'pending')
+          )
+        )
+      );
+      allow update, delete: if isAdmin() && isValidId(donationId);
+    }
+  }
+}

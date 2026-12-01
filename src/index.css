@@ -1,0 +1,373 @@
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&family=Scheherazade+New:wght@400;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-serif: 'Playfair Display', 'Cinzel', Georgia, 'Amiri', serif;
+  --font-arabic: 'Amiri Quran', 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  
+  --color-brand-primary: #A855F7; /* Purple 500 */
+  --color-brand-secondary: #9333EA;
+  --color-brand-accent: #D8B4FE; /* Lavender */
+  --color-brand-depth: #150B25; /* Midnight Purple */
+  --color-brand-sidebar: #0F071B; /* Shadow Purple */
+  --color-brand-border: rgba(168, 85, 247, 0.1);
+  
+  /* NoorTalk Colors */
+  --color-noor-emerald: #2E8B57;
+  --color-noor-gold: #D4AF37;
+  --color-noor-charcoal: #121212;
+
+  --color-app-text: #F3F4F6;
+  --color-app-text-muted: #CBD5E1;
+  --color-app-text-dim: #94A3B8;
+}
+
+@layer base {
+  :root:not([data-theme]), :root[data-theme="aloha"], :root[data-theme="dark"] {
+    --color-brand-primary: #d4af37; /* Imperial Desert Gold */
+    --color-brand-secondary: #163853; /* Aloha Royal Navy */
+    --color-brand-accent: #f3d082; /* Warm Starlight Gold */
+    --color-brand-depth: #0b1a28; /* Aloha Night Obsidian */
+    --color-brand-sidebar: #06121d; /* Deep Oceanic Abyss */
+    --color-brand-border: rgba(212, 175, 55, 0.25);
+    --color-app-text: #fcfbfa;
+    --color-app-text-muted: #cbdbe8;
+    --color-app-text-dim: #8ea3b8;
+  }
+
+  :root[data-theme="aloha_calendar"] {
+    --color-brand-primary: #c58f54; /* Aloha Bronze Gold */
+    --color-brand-secondary: #1b4d6e; /* Aloha Oceanic Navy */
+    --color-brand-accent: #e8c37d; /* Aloha Warm Champagne */
+    --color-brand-depth: #0a1c2a; /* Aloha Deep Oceanic Obsidian */
+    --color-brand-sidebar: #06121c; /* Aloha Night Abyss */
+    --color-brand-border: rgba(197, 143, 84, 0.25);
+    --color-app-text: #fdfbf7;
+    --color-app-text-muted: #cbd5e1;
+    --color-app-text-dim: #94a3b8;
+  }
+
+  :root[data-theme="emerald"] {
+    --color-brand-primary: #10b981; /* Emerald 500 */
+    --color-brand-secondary: #f59e0b; /* Amber Gold */
+    --color-brand-accent: #34d399; /* Mint light */
+    --color-brand-depth: #041913; /* Imperial Forest Green */
+    --color-brand-sidebar: #02120e;
+    --color-brand-border: rgba(16, 185, 129, 0.18);
+    --color-app-text: #f0fdf4;
+    --color-app-text-muted: #a7f3d0;
+    --color-app-text-dim: #6ee7b7;
+  }
+
+  :root[data-theme="amber"] {
+    --color-brand-primary: #f59e0b; /* Amber 500 */
+    --color-brand-secondary: #fbbf24; /* Warm Gold */
+    --color-brand-accent: #fde68a;
+    --color-brand-depth: #170f06; /* Desert Amber & Oud */
+    --color-brand-sidebar: #0f0903;
+    --color-brand-border: rgba(245, 158, 11, 0.18);
+    --color-app-text: #fffbeb;
+    --color-app-text-muted: #fde68a;
+    --color-app-text-dim: #fcd34d;
+  }
+
+  :root[data-theme="sapphire"] {
+    --color-brand-primary: #38bdf8; /* Sky / Cyan 400 */
+    --color-brand-secondary: #0284c7; /* Ocean blue */
+    --color-brand-accent: #7dd3fc;
+    --color-brand-depth: #061022; /* Sultani Royal Sapphire */
+    --color-brand-sidebar: #030814;
+    --color-brand-border: rgba(56, 189, 248, 0.18);
+    --color-app-text: #f0f9ff;
+    --color-app-text-muted: #bae6fd;
+    --color-app-text-dim: #7dd3fc;
+  }
+
+  :root[data-theme="crimson"] {
+    --color-brand-primary: #fb7185; /* Rose 400 */
+    --color-brand-secondary: #f43f5e; /* Rose 500 */
+    --color-brand-accent: #fda4af;
+    --color-brand-depth: #19050d; /* Velvet Kiswah Crimson */
+    --color-brand-sidebar: #0f0207;
+    --color-brand-border: rgba(251, 113, 133, 0.18);
+    --color-app-text: #fff1f2;
+    --color-app-text-muted: #fecdd3;
+    --color-app-text-dim: #fda4af;
+  }
+
+  :root[data-theme="purple"] {
+    --color-brand-primary: #a855f7; /* Purple 500 */
+    --color-brand-secondary: #f472b6; /* Pink 400 */
+    --color-brand-accent: #d8b4fe;
+    --color-brand-depth: #090314; /* Ethereal Lavender Night */
+    --color-brand-sidebar: #05010c;
+    --color-brand-border: rgba(168, 85, 247, 0.18);
+    --color-app-text: #faf5ff;
+    --color-app-text-muted: #d8b4fe;
+    --color-app-text-dim: #a855f7;
+  }
+
+  :root[data-theme="fajr"] {
+    --color-brand-primary: #fb923c; /* Coral Orange */
+    --color-brand-secondary: #f43f5e; /* Rose 500 */
+    --color-brand-accent: #fed7aa;
+    --color-brand-depth: #180a06; /* Dawn Obsidian */
+    --color-brand-sidebar: #100503;
+    --color-brand-border: rgba(251, 146, 60, 0.22);
+    --color-app-text: #fff7ed;
+    --color-app-text-muted: #ffedd5;
+    --color-app-text-dim: #fdba74;
+  }
+
+  :root[data-theme="olive"] {
+    --color-brand-primary: #84cc16; /* Lime Olive */
+    --color-brand-secondary: #65a30d; /* Deep Sage */
+    --color-brand-accent: #bef264;
+    --color-brand-depth: #0d1506; /* Forest Olive */
+    --color-brand-sidebar: #070c03;
+    --color-brand-border: rgba(132, 204, 22, 0.22);
+    --color-app-text: #f7fee7;
+    --color-app-text-muted: #d9f99d;
+    --color-app-text-dim: #bef264;
+  }
+
+  :root[data-theme="samarkand"] {
+    --color-brand-primary: #06b6d4; /* Cyan Turquoise */
+    --color-brand-secondary: #0284c7; /* Sky Blue */
+    --color-brand-accent: #67e8f9;
+    --color-brand-depth: #04151b; /* Silk Road Obsidian */
+    --color-brand-sidebar: #020d12;
+    --color-brand-border: rgba(6, 182, 212, 0.22);
+    --color-app-text: #ecfeff;
+    --color-app-text-muted: #a5f3fc;
+    --color-app-text-dim: #67e8f9;
+  }
+
+  :root[data-theme="cordoba"] {
+    --color-brand-primary: #e11d48; /* Terracotta Rose */
+    --color-brand-secondary: #c026d3; /* Fuchsia */
+    --color-brand-accent: #fda4af;
+    --color-brand-depth: #1a0610; /* Andalusian Dusk */
+    --color-brand-sidebar: #10030a;
+    --color-brand-border: rgba(225, 29, 72, 0.22);
+    --color-app-text: #fff1f2;
+    --color-app-text-muted: #fecdd3;
+    --color-app-text-dim: #fda4af;
+  }
+
+  :root[data-theme="aqsa"] {
+    --color-brand-primary: #eab308; /* Radiant Sunbeam Gold */
+    --color-brand-secondary: #ca8a04; /* Deep Gold */
+    --color-brand-accent: #fef08a;
+    --color-brand-depth: #151205; /* Sacred Night */
+    --color-brand-sidebar: #0d0b02;
+    --color-brand-border: rgba(234, 179, 8, 0.25);
+    --color-app-text: #fefce8;
+    --color-app-text-muted: #fef08a;
+    --color-app-text-dim: #fde047;
+  }
+
+  body {
+    @apply bg-brand-depth text-app-text font-sans antialiased transition-colors duration-300;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.02em;
+  }
+}
+
+.text-slate-200 { color: var(--color-app-text); }
+.text-slate-400 { color: var(--color-app-text-muted); }
+.text-slate-500 { color: var(--color-app-text-dim); }
+
+.bg-white\/5 { background-color: rgba(255, 255, 255, 0.07); }
+.bg-white\/10 { background-color: rgba(255, 255, 255, 0.12); }
+.border-white\/5 { border-color: rgba(255, 255, 255, 0.07); }
+.border-white\/10 { border-color: rgba(255, 255, 255, 0.12); }
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.font-arabic,
+.arabic-text,
+.quran-text {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  font-feature-settings: "cv01", "cv02", "liga", "clig", "calt";
+  text-rendering: optimizeLegibility;
+  line-height: 2.1;
+  word-spacing: 0.15em;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Geometric Background Pattern - simplified and more subtle for mobile performance */
+.islamic-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M60 0l11.756 36.18L108.124 36.18l-29.416 22.364 11.22 34.72L60 72.356 29.536 93.264l11.22-34.72L11.876 36.18h36.368L60 0z' fill='%23a855f7' fill-opacity='0.02' fill-rule='evenodd'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+
+/* Glassmorphism */
+.glass-panel {
+  @apply bg-white/5 backdrop-blur-xl border border-white/5;
+}
+
+.glass-panel-purple {
+  @apply bg-brand-primary/5 backdrop-blur-xl border border-brand-primary/10;
+}
+
+.vertical-text {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* Markdown Content Styling */
+.markdown-body {
+  @apply text-slate-200 leading-relaxed;
+}
+.markdown-body p {
+  @apply mb-3 last:mb-0;
+}
+.markdown-body ul, .markdown-body ol {
+  @apply my-3 pl-5;
+}
+.markdown-body li {
+  @apply mb-1;
+}
+.markdown-body h1, .markdown-body h2, .markdown-body h3 {
+  @apply font-bold text-white mt-4 mb-2;
+}
+.markdown-body strong {
+  @apply text-brand-primary font-bold;
+}
+.markdown-body code {
+  @apply bg-white/10 px-1 rounded text-brand-secondary;
+}
+
+/* Safe Area Insets for Mobile App Wrapping & Standalone PWA */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 1rem);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 1rem);
+}
+.pl-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+.pr-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Mobile Touch & Scroll Flexibility */
+html {
+  overflow-x: clip;
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: clip;
+  min-height: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+:root {
+  --app-content-scale: 1;
+}
+
+/* Prevent accidental horizontal blowout inside flex/grid containers on narrow phones */
+main, section, article {
+  min-width: 0;
+}
+
+/* Ensure comfortable reading scale on all phone viewports */
+@media (max-width: 639px) {
+  .islamic-pattern {
+    background-attachment: scroll;
+  }
+
+  /* Guarantee comfortable readability for Arabic verses & Duas on phones */
+  .font-arabic,
+  .arabic-text,
+  .quran-text {
+    line-height: 2.05;
+  }
+}
+
+/* Prevent double-tap zoom on buttons and interactive items in mobile app wrapper */
+button, a, input, select, textarea {
+  touch-action: manipulation;
+}
+
+/* Walkthrough Onboarding Tour Highlight Spotlight */
+.tour-highlight {
+  position: relative !important;
+  z-index: 9991 !important;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.85), 0 0 25px rgba(168, 85, 247, 0.5) !important;
+  border-color: rgba(168, 85, 247, 0.8) !important;
+  pointer-events: none !important;
+}
+
+/* OpenStreetMap / Leaflet Theme & Tailwind v4 Compatibility */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #0f172a;
+  z-index: 1;
+}
+.leaflet-pane img,
+.leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
+.sanctuary-osm-marker {
+  background: transparent !important;
+  border: none !important;
+}
+.sanctuary-osm-popup .leaflet-popup-content-wrapper {
+  border-radius: 16px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+  padding: 2px;
+}
+.sanctuary-osm-popup .leaflet-popup-content {
+  margin: 10px 12px;
+  max-height: 290px;
+  overflow-y: auto;
+  line-height: 1.45;
+}
+.leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.78) !important;
+  color: #cbd5e1 !important;
+  font-size: 9px !important;
+  padding: 2px 6px !important;
+  border-radius: 6px 0 0 0;
+}
+.leaflet-control-attribution a {
+  color: #38bdf8 !important;
+}
+
